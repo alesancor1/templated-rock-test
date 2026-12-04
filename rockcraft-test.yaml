@@ -2,8 +2,7 @@ backends:
   craft:
     type: craft
     systems:
-      - ubuntu-24.04:
-      #- ubuntu-22.04:
+      - ubuntu-26.04:
 
 suites:
   spread/general/:
@@ -16,14 +15,14 @@ suites:
       sudo snap install --classic rockcraft
 
       # Wait for docker daemon to come online
-      sudo apt install --yes retry
+      sudo apt install --yes retry curl
       retry --times=10 --delay 2 -- docker run hello-world
-      sudo apt remove --yes retry
 
       # Load the rock into docker
       sudo rockcraft.skopeo --insecure-policy copy "oci-archive:$CRAFT_ARTIFACT" docker-daemon:nginx:latest
 
     restore: |
+      docker rm -f nginx-http-test nginx-user-test || true
       docker image rm --force nginx:latest
 
 exclude:

@@ -1,17 +1,34 @@
 name: nginx
-# see https://documentation.ubuntu.com/rockcraft/1/explanation/bases/
-# for more information about bases and using 'bare' bases for chiselled rocks
-base: ubuntu@24.04 # the base environment for this rock
-version: '0.1' # just for humans. Semantic versioning is recommended
-summary: Single-line elevator pitch for your amazing rock # 79 char long summary
+base: bare
+build-base: ubuntu@26.04
+run-user: _daemon_
+version: "1.28"
+summary: nginx web server for Ubuntu 26.04
 description: |
-    This is nginx's description. You have a paragraph or two to tell the
-    most important story about it. Keep it under 100 words though,
-    we live in tweetspace and your description wants to look good in the
-    container registries out there.
-platforms: # the platforms this rock should be built on and run on
+    nginx is a high-performance web server and reverse proxy, packaged as a
+    chiseled rock for Ubuntu 26.04.
+platforms:
     amd64:
 
 parts:
-    my-part:
+    nginx:
         plugin: nil
+        stage-packages:
+            - base-files_base
+            - base-passwd_data
+            - nginx_bins
+            - nginx-common_config
+            - libc6_libs
+            - libpcre2-8-0_libs
+            - libssl3t64_libs
+            - zlib1g_libs
+        override-prime: |
+            craftctl default
+            install -Dm644 "$CRAFT_PROJECT_DIR/nginx.conf" "$CRAFT_PRIME/etc/nginx/nginx.conf"
+            install -Dm644 "$CRAFT_PROJECT_DIR/index.html" "$CRAFT_PRIME/usr/share/nginx/html/index.html"
+
+services:
+    nginx:
+        override: replace
+        command: /usr/sbin/nginx -g "daemon off;"
+        startup: enabled
