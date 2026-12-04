@@ -1,0 +1,8 @@
+summary: nginx serves its default page over HTTP
+
+execute: |
+  docker run --detach --name nginx-http-test --publish 8080:8080 nginx:latest
+  retry --times=30 --delay=1 -- curl --fail --silent http://localhost:8080/ | MATCH "nginx is running"
+
+restore: |
+  docker rm -f nginx-http-test || true

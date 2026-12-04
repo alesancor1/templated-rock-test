@@ -1,0 +1,11 @@
+summary: nginx runs as a non-root user and writes its pid file
+
+execute: |
+  docker run --detach --name nginx-user-test --publish 8080:8080 nginx:latest
+  retry --times=30 --delay=1 -- docker cp nginx-user-test:/tmp/nginx.pid /tmp/nginx.pid
+  test -s /tmp/nginx.pid
+  docker top nginx-user-test -eo uid,args | grep nginx | grep -Eq '^[[:space:]]*[1-9][0-9]*[[:space:]]'
+
+restore: |
+  docker rm -f nginx-user-test || true
+  rm -f /tmp/nginx.pid
